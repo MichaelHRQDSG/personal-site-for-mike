@@ -1,0 +1,72 @@
+---
+import T from './T.astro';
+import { trajectory } from '../data/profile';
+import { ym } from '../lib/utils';
+
+const now = new Date();
+const y0 = 2018;
+const y1 = now.getFullYear() + 1;
+const W = 600;
+const x = (v: number) => ((v - y0) / (y1 - y0)) * W;
+const lanes = { education: 10, research: 24, industry: 38 } as const;
+const laneName = {
+  education: { en: 'Education', zh: '教育' },
+  research: { en: 'Research', zh: '科研' },
+  industry: { en: 'Industry', zh: '工作' },
+};
+const years = Array.from({ length: y1 - y0 + 1 }, (_, i) => y0 + i);
+const nowV = ym(null);
+const sorted = [...trajectory].sort((a, b) => ym(b.start) - ym(a.start));
+---
+<div class="trajectory" data-trajectory>
+  <div class="ruler" aria-hidden="true">
+    <svg viewBox={`-2 0 ${W + 4} 78`} role="img">
+      {Object.entries(lanes).map(([k, y]) => (
+        <text class="lane-label" x={-2} y={y - 3} opacity="0">{k}</text>
+      ))}
+      {years.map((yr) => (
+        <>
+          <line class="tick major" x1={x(yr)} x2={x(yr)} y1={52} y2={58} />
+          <text x={x(yr)} y={70} text-anchor="middle">{yr === y0 || yr === y1 ? yr : `’${String(yr).slice(2)}`}</text>
+          {yr < y1 && [0.25, 0.5, 0.75].map((q) => <line class="tick" x1={x(yr + q)} x2={x(yr + q)} y1={52} y2={55} />)}
+        </>
+      ))}
+      <line class="axis" x1={0} x2={W} y1={52} y2={52} />
+      <g class="now">
+        <line x1={x(nowV)} x2={x(nowV)} y1={2} y2={52} />
+      </g>
+      {trajectory.map((s) => {
+        const a = x(ym(s.start));
+        const b = x(ym(s.end));
+        return (
+          <rect
+            class={`span k-${s.kind}`}
+            data-stint={s.id}
+            x={a}
+            y={lanes[s.kind] - 3.5}
+            width={Math.max(2, b - a)}
+            height={7}
+            rx={0.5}
+          >
+            <title>{`${s.org.en} · ${s.start} – ${s.end ?? 'now'}`}</title>
+          </rect>
+        );
+      })}
+    </svg>
+  </div>
+  <ol class="stints" reversed>
+    {sorted.map((s) => (
+      <li class="stint" data-stint={s.id} tabindex="0">
+        <div class="when">
+          {s.start} – {s.end ?? <T en="now" zh="至今" />}
+          <span class={`kind k-${s.kind}`}><T {...laneName[s.kind]} /></span>
+        </div>
+        <div>
+          <h3><T en={s.title.en} zh={s.title.zh} /></h3>
+          <div class="org"><T en={s.org.en} zh={s.org.zh} /></div>
+          {s.detail && <p><T en={s.detail.en} zh={s.detail.zh} /></p>}
+        </div>
+      </li>
+    ))}
+  </ol>
+</div>

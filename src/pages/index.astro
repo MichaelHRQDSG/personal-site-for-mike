@@ -1,0 +1,277 @@
+---
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+import Spectrogram from '../components/Spectrogram.astro';
+import Trajectory from '../components/Trajectory.astro';
+import { profile, publications, honours, openSource, plates } from '../data/profile';
+import { getNotes, getProjects, fmtDate, readingMinutes } from '../lib/utils';
+
+const notes = (await getNotes()).slice(0, 5);
+const projects = await getProjects();
+const featured = projects.filter((p) => p.data.featured && p.data.kind !== 'research').sort((a, b) => a.data.order - b.data.order);
+const featuredIds = new Set(featured.map((p) => p.id));
+const pno = (id: string) => `P-${String(projects.length - projects.findIndex((p) => p.id === id)).padStart(2, '0')}`;
+const catalogue = projects.filter((p) => !featuredIds.has(p.id)).slice(0, 6);
+const roman = ['II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+---
+<Base>
+  <!-- ============ Title block ============ -->
+  <section class="sheet hero" aria-labelledby="name">
+    <aside class="c-rail hero-rail mono">
+      <dl>
+        <div>
+          <dt><T en="Currently" zh="现任" /></dt>
+          <dd><T en={profile.affiliation.en} zh={profile.affiliation.zh} /></dd>
+        </div>
+        <div>
+          <dt><T en="Previously" zh="此前" /></dt>
+          <dd><T en="CUHK-Shenzhen × Huawei, FORVIA, NIO" zh="港中大（深圳）× 华为、FORVIA、蔚来" /></dd>
+        </div>
+        <div>
+          <dt><T en="Trained at" zh="教育" /></dt>
+          <dd><T en="Beijing Institute of Technology" zh="北京理工大学" /></dd>
+        </div>
+        <div>
+          <dt><T en="Write to" zh="来信" /></dt>
+          <dd><a href={`mailto:${profile.email}`}>{profile.email}</a></dd>
+        </div>
+      </dl>
+    </aside>
+
+    <div class="c-main">
+      <p class="kicker mono caps"><span class="dot" aria-hidden="true"></span><T en={profile.role.en} zh={profile.role.zh} /></p>
+      <h1 class="display" id="name"><T en={profile.name.en} zh={profile.name.zh} /></h1>
+      <p class="alt-name"><T en={`${profile.name.zh} · @${profile.handle}`} zh={`${profile.name.en} · @${profile.handle}`} /></p>
+      <p class="abstract"><span class="label"><T en="Abstract." zh="摘要" /></span><T en={profile.abstract.en} zh={profile.abstract.zh} /></p>
+      <p class="keywords">
+        <span class="label"><T en="Keywords —" zh="关键词：" /></span>
+        <T en={profile.keywords.en.join('; ')} zh={profile.keywords.zh.join('；')} />
+      </p>
+    </div>
+
+    <aside class="c-margin hero-margin">
+      <figure class="plate">
+        <img src="/images/plates/hero-sm.jpg" alt="Renqiang He in the mountains" width="517" height="720" fetchpriority="high" />
+        <figcaption><T en="Pl. I — the author, in the mountains." zh="图版 I — 作者，在山里。" /></figcaption>
+      </figure>
+      <dl class="glance" aria-label="At a glance">
+        {profile.glance.map((g) => (
+          <div><dt>{g.value}</dt><dd><T en={g.label.en} zh={g.label.zh} /></dd></div>
+        ))}
+      </dl>
+    </aside>
+
+    <Spectrogram />
+  </section>
+
+  <!-- ============ § 01 Work ============ -->
+  <section class="sheet block" id="work">
+    <header class="c-rail block-head">
+      <div class="sticky">
+        <span class="sec-num">§ 01</span>
+        <h2 class="sec-title"><T en="Selected work" zh="当前工作" /></h2>
+        <p class="sec-meta meta">2025.06 — <T en="now" zh="至今" /></p>
+      </div>
+    </header>
+    <div class="c-main">
+      <p class="entry-sub mono">
+        <T en={profile.affiliation.en} zh={profile.affiliation.zh} /> · <T en="AI Algorithm Engineer · ten patent filings, filed independently" zh="AI 算法工程师 · 独立申请专利 10 项" />
+      </p>
+    </div>
+    {featured.map((p, i) => (
+      <article class="row entry reveal">
+        <div class="r-main">
+          <h3 class="entry-title"><a href={`/projects/${p.id}/`}><T en={p.data.title} zh={p.data.titleZh} /></a></h3>
+          <p class="desc"><T en={p.data.summary} zh={p.data.summaryZh} /></p>
+          <ul class="tags">{p.data.tags.map((t) => <li>{t}</li>)}</ul>
+        </div>
+        <div class="r-margin">
+          <p class="marg-note"><b>W-{String(i + 1).padStart(2, '0')}</b> · {p.data.period}<br />{p.data.note && <T en={p.data.note} zh={p.data.noteZh} />}</p>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <!-- ============ § 02 Research ============ -->
+  <section class="sheet block" id="research">
+    <header class="c-rail block-head">
+      <div class="sticky">
+        <span class="sec-num">§ 02</span>
+        <h2 class="sec-title"><T en="Publications" zh="论文" /></h2>
+        <p class="sec-meta meta"><T en="Selected, newest first" zh="精选，按时间倒序" /></p>
+      </div>
+    </header>
+    {publications.map((pub) => (
+      <article class="row entry reveal">
+        <div class="r-main">
+          <h3 class="entry-title"><T en={pub.title.en} zh={pub.title.zh} /></h3>
+          {pub.authors && <p class="meta">{pub.authors}</p>}
+          <p class="pub-venue"><T en={pub.venue.en} zh={pub.venue.zh} />, {pub.year}</p>
+          <div class="links">
+            {pub.links?.map((l) => <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}
+            {pub.bibtex && (
+              <>
+                <button type="button" data-bib-toggle aria-expanded="false" aria-controls={`bib-${pub.id}`}>BibTeX</button>
+                <button type="button" data-copy data-copy-src={`bibsrc-${pub.id}`} data-copy-msg="BibTeX copied">copy</button>
+              </>
+            )}
+          </div>
+          {pub.bibtex && (
+            <div class="bib" id={`bib-${pub.id}`} hidden>
+              <pre id={`bibsrc-${pub.id}`}>{pub.bibtex}</pre>
+            </div>
+          )}
+        </div>
+        <div class="r-margin">
+          <p class="marg-note">
+            {pub.badges?.map((b, i) => <span class={`badge ${i === 0 && pub.year === 2024 ? 'hot' : ''}`}><T en={b.en} zh={b.zh} /></span>)}
+          </p>
+        </div>
+      </article>
+    ))}
+    <article class="row entry reveal">
+      <div class="r-main">
+        <h3 class="entry-title"><T en="Open source" zh="开源" /></h3>
+        <p class="desc"><T en={openSource.text.en} zh={openSource.text.zh} /></p>
+        <div class="links">{openSource.links.map((l) => <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}</div>
+      </div>
+      <div class="r-margin"><p class="marg-note"><b>10k+</b> stars</p></div>
+    </article>
+  </section>
+
+  <!-- ============ § 03 Notes ============ -->
+  <section class="sheet block" id="notes">
+    <header class="c-rail block-head">
+      <div class="sticky">
+        <span class="sec-num">§ 03</span>
+        <h2 class="sec-title"><a href="/notes/"><T en="Notes" zh="笔记" /></a></h2>
+        <p class="sec-meta meta"><T en="Research notes, reading, field notes" zh="研究笔记、阅读、见闻" /></p>
+        <a class="more" href="/notes/"><T en="All notes →" zh="全部笔记 →" /></a>
+      </div>
+    </header>
+    <div class="c-main reveal">
+      {notes.length ? (
+        <ul class="ledger">
+          {notes.map((n) => (
+            <li>
+              <a href={`/notes/${n.id}/`} lang={n.data.lang === 'zh' ? 'zh-CN' : 'en'}>
+                <span class="when">{fmtDate(n.data.date)}</span>
+                <span><span class="t">{n.data.title}</span>{n.data.description && <span class="d">{n.data.description}</span>}</span>
+                <span class="len">{readingMinutes(n.body)} min</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="empty"><T en="Nothing yet. The first note is being written." zh="还没有内容，第一篇正在写。" /></p>
+      )}
+    </div>
+  </section>
+
+  <!-- ============ § 04 Projects ============ -->
+  <section class="sheet block" id="projects">
+    <header class="c-rail block-head">
+      <div class="sticky">
+        <span class="sec-num">§ 04</span>
+        <h2 class="sec-title"><a href="/projects/"><T en="Projects" zh="项目" /></a></h2>
+        <p class="sec-meta meta"><T en={`Research and earlier work · ${projects.length} entries in all`} zh={`研究与过往项目 · 共 ${projects.length} 项`} /></p>
+        <a class="more" href="/projects/"><T en="Full catalogue →" zh="完整目录 →" /></a>
+      </div>
+    </header>
+    <div class="c-wide reveal">
+      <table class="catalogue">
+        <thead><tr><th>No.</th><th><T en="Year" zh="年份" /></th><th><T en="Title" zh="名称" /></th><th><T en="Kind" zh="类别" /></th></tr></thead>
+        <tbody>
+          {catalogue.map((p) => (
+            <tr>
+              <td class="no">{pno(p.id)}</td>
+              <td class="yr">{p.data.year}</td>
+              <td class="ti"><a href={`/projects/${p.id}/`}><T en={p.data.title} zh={p.data.titleZh} /></a><p><T en={p.data.summary} zh={p.data.summaryZh} /></p></td>
+              <td class="kd">{p.data.kind}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ § 05 Trajectory ============ -->
+  <section class="sheet block" id="trajectory">
+    <header class="c-rail block-head">
+      <div class="sticky">
+        <span class="sec-num">§ 05</span>
+        <h2 class="sec-title"><T en="Trajectory" zh="履历" /></h2>
+        <p class="sec-meta meta"><T en="Hover a span to find its entry" zh="悬停时间段以定位条目" /></p>
+      </div>
+    </header>
+    <div class="c-main reveal"><Trajectory /></div>
+    <aside class="c-margin">
+      <p class="marg-note"><b><T en="Languages" zh="语言能力" /></b><br />{profile.tests}</p>
+      <p class="marg-note"><b><T en="Tools" zh="编程" /></b><br />{profile.skills}</p>
+    </aside>
+  </section>
+
+  <!-- ============ § 06 Honours ============ -->
+  <section class="sheet block" id="honours">
+    <header class="c-rail block-head">
+      <div class="sticky">
+        <span class="sec-num">§ 06</span>
+        <h2 class="sec-title"><T en="Honours" zh="荣誉" /></h2>
+      </div>
+    </header>
+    <div class="c-main reveal">
+      <ul class="honours">
+        {honours.map((h) => (
+          <li><span class="y">{h.year ?? '—'}</span><span><T en={h.text.en} zh={h.text.zh} /></span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ § 07 Plates ============ -->
+  <section class="sheet block" id="plates">
+    <header class="c-rail block-head">
+      <div class="sticky">
+        <span class="sec-num">§ 07</span>
+        <h2 class="sec-title"><T en="Field plates" zh="山野图版" /></h2>
+        <p class="sec-meta meta"><T en="From Lijiang. Mostly taken between the lab and the mountains." zh="籍贯丽江。大多拍在实验室和山之间。" /></p>
+      </div>
+    </header>
+    <div class="c-wide plates reveal">
+      {plates.map((p, i) => (
+        <figure class={p.orientation} style={`--ar:${p.orientation === 'landscape' ? 1.5 : 0.75}`}>
+          <button type="button" data-plate data-full={`/images/plates/${p.file}.jpg`} data-en={p.caption.en} data-zh={p.caption.zh} aria-label={`Open plate: ${p.caption.en}`}>
+            <img src={`/images/plates/${p.file}-sm.jpg`} alt={p.caption.en} loading="lazy" decoding="async" />
+          </button>
+          <figcaption><b>Pl. {roman[i]}</b><T en={p.caption.en} zh={p.caption.zh} /></figcaption>
+        </figure>
+      ))}
+    </div>
+    <dialog class="lightbox" data-lightbox aria-label="Plate viewer">
+      <div class="lightbox-inner">
+        <div class="lightbox-bar"><span data-lb-cap></span><button type="button" data-lb-close class="tool">close ×</button></div>
+        <img alt="" />
+        <div class="lightbox-ctl"><button type="button" class="tool" data-lb-prev>← prev</button><button type="button" class="tool" data-lb-next>next →</button></div>
+      </div>
+    </dialog>
+  </section>
+
+  <!-- ============ § 08 Correspondence ============ -->
+  <section class="sheet block" id="contact">
+    <header class="c-rail block-head">
+      <div class="sticky">
+        <span class="sec-num">§ 08</span>
+        <h2 class="sec-title"><T en="Correspondence" zh="通信" /></h2>
+      </div>
+    </header>
+    <div class="c-main">
+      <p class="muted"><T en="For research collaboration, roles, or a conversation about synthetic speech — write to" zh="科研合作、工作机会，或者想聊聊合成语音，欢迎来信：" /></p>
+      <a class="mail" href={`mailto:${profile.email}`}>{profile.email}</a>
+      <div class="links">
+        <button type="button" data-copy={profile.email} data-copy-msg={`${profile.email} copied`}><T en="copy address" zh="复制地址" /></button>
+        {profile.links.map((l) => <a href={l.href} target="_blank" rel="me noopener noreferrer">{l.label}</a>)}
+        <a class="internal" href="/rss.xml">RSS</a>
+      </div>
+    </div>
+  </section>
+</Base>

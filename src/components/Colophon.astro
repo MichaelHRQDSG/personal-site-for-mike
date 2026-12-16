@@ -1,0 +1,29 @@
+---
+import T from './T.astro';
+import { profile } from '../data/profile';
+const built = new Date();
+const stamp = `${built.getFullYear()}.${String(built.getMonth() + 1).padStart(2, '0')}.${String(built.getDate()).padStart(2, '0')}`;
+---
+<footer class="colophon">
+  <div class="sheet">
+    <div class="c-rail mono">
+      <p>© {built.getFullYear()}</p>
+      <p><T en={profile.name.en} zh={profile.name.zh} /></p>
+    </div>
+    <div class="c-main mono">
+      <p>
+        <T
+          en="Set in Newsreader and IBM Plex Mono. Built with Astro; hosted on GitHub Pages."
+          zh="正文字体 Newsreader，元信息字体 IBM Plex Mono。由 Astro 构建，托管于 GitHub Pages。"
+        />
+      </p>
+      <p><T en="Last revised" zh="最后修订" /> {stamp}. <a href="/rss.xml">RSS</a> · <a href={`mailto:${profile.email}`}>{profile.email}</a> · <a href={profile.links[0].href} rel="me noopener" target="_blank">GitHub</a></p>
+    </div>
+    <div class="c-margin mono keys" aria-label="Keyboard shortcuts">
+      <span><kbd data-mod>Ctrl K</kbd> <T en="search" zh="搜索" /></span>
+      <span><kbd>T</kbd> <T en="theme" zh="亮暗" /></span>
+      <span><kbd>L</kbd> <T en="language" zh="语言" /></span>
+      <span><kbd>G</kbd> <T en="grid" zh="网格" /></span>
+    </div>
+  </div>
+</footer>

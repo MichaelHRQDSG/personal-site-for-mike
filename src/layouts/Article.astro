@@ -1,0 +1,61 @@
+---
+import 'katex/dist/katex.min.css';
+import Base from './Base.astro';
+import T from '../components/T.astro';
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  title: string;
+  titleZh?: string;
+  dek?: string;
+  dekZh?: string;
+  lang?: 'zh' | 'en';
+  crumb: { href: string; en: string; zh: string };
+  headings?: MarkdownHeading[];
+  meta: { en: string; zh: string; value: string }[];
+  type?: 'article' | 'website';
+  image?: string;
+}
+const { title, titleZh, dek, dekZh, lang, crumb, headings = [], meta, type = 'article', image } = Astro.props;
+const toc = headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== 'footnote-label');
+const htmlLang = lang === 'zh' ? 'zh-CN' : lang === 'en' ? 'en' : undefined;
+---
+<Base title={title} description={dek} type={type} image={image}>
+  <header class="sheet article-head">
+    <div class="c-rail"></div>
+    <div class="c-main" lang={htmlLang}>
+      <p class="crumbs meta"><a href={crumb.href}>← <T en={crumb.en} zh={crumb.zh} /></a></p>
+      <h1 class="article-title"><T en={title} zh={titleZh} /></h1>
+      {dek && <p class="article-dek"><T en={dek} zh={dekZh} /></p>}
+    </div>
+  </header>
+  <div class="sheet article-body-wrap">
+    <aside class="c-rail art-rail mono">
+      <div class="sticky">
+        <dl>
+          {meta.map((m) => (
+            <div><dt><T en={m.en} zh={m.zh} /></dt><dd set:html={m.value} /></div>
+          ))}
+        </dl>
+        {toc.length > 1 && (
+          <>
+            <p class="meta toc-label"><T en="Contents" zh="目录" /></p>
+            <ol class="toc">
+              {toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}
+            </ol>
+          </>
+        )}
+        <p class="progress" aria-hidden="true"><T en="Read" zh="已读" /> <span data-progress>00%</span></p>
+      </div>
+    </aside>
+    <article class="c-main prose" lang={htmlLang}>
+      <slot />
+    </article>
+    <div class="c-main">
+      <slot name="after" />
+    </div>
+  </div>
+  <script>
+    import '../scripts/article';
+  </script>
+</Base>

@@ -1,0 +1,42 @@
+---
+import { render } from 'astro:content';
+import Article from '../../layouts/Article.astro';
+import T from '../../components/T.astro';
+import { getProjects, type Project } from '../../lib/utils';
+
+export async function getStaticPaths() {
+  const ps = await getProjects();
+  return ps.map((project, i) => ({ params: { slug: project.id }, props: { project, prev: ps[i - 1], next: ps[i + 1] } }));
+}
+interface Props {
+  project: Project;
+  prev?: Project;
+  next?: Project;
+}
+const { project, prev, next } = Astro.props;
+const { Content, headings } = await render(project);
+const d = project.data;
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const bi = (en?: string, zh?: string) => (en ? (zh ? `<span class="en">${esc(en)}</span><span class="zh">${esc(zh)}</span>` : esc(en)) : '');
+const meta = [
+  { en: 'Period', zh: '时间', value: esc(d.period) },
+  ...(d.org ? [{ en: 'Where', zh: '机构', value: bi(d.org, d.orgZh) }] : []),
+  ...(d.role ? [{ en: 'Role', zh: '角色', value: bi(d.role, d.roleZh) }] : []),
+  { en: 'Status', zh: '状态', value: esc(d.status) },
+  ...(d.note ? [{ en: 'Note', zh: '备注', value: bi(d.note, d.noteZh) }] : []),
+  ...(d.tags.length ? [{ en: 'Tags', zh: '标签', value: d.tags.map((t) => `#${esc(t)}`).join(' ') }] : []),
+  ...(d.links.length
+    ? [{ en: 'Links', zh: '链接', value: d.links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ↗</a>`).join('<br>') }]
+    : []),
+];
+const hasBody = (project.body ?? '').replace(/<!--[\s\S]*?-->/g, '').trim().length > 0;
+---
+<Article title={d.title} titleZh={d.titleZh} dek={d.summary} dekZh={d.summaryZh} crumb={{ href: '/projects/', en: 'Projects', zh: '项目' }} headings={headings} meta={meta} type="website">
+  {hasBody ? <Content /> : <p class="empty"><T en="A fuller write-up is on its way." zh="详细介绍待补充。" /></p>}
+  <Fragment slot="after">
+    <nav class="apparatus pager meta" aria-label="More projects">
+      <div>{prev && <a href={`/projects/${prev.id}/`}>← <T en="Newer" zh="较新" /><span class="pt">{prev.data.title}</span></a>}</div>
+      <div class="next">{next && <a href={`/projects/${next.id}/`}><T en="Older" zh="较早" /> →<span class="pt">{next.data.title}</span></a>}</div>
+    </nav>
+  </Fragment>
+</Article>

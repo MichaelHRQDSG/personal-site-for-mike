@@ -1,0 +1,120 @@
+---
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/opsz-italic.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '../styles/global.css';
+
+import Masthead from '../components/Masthead.astro';
+import Colophon from '../components/Colophon.astro';
+import GridOverlay from '../components/GridOverlay.astro';
+import Palette, { type PaletteItem } from '../components/Palette.astro';
+import { profile } from '../data/profile';
+import { getNotes, getProjects, fmtDate } from '../lib/utils';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  lang?: 'en' | 'zh';
+  type?: 'website' | 'article';
+}
+const {
+  title,
+  description = profile.abstract.en,
+  image = '/images/plates/hero.jpg',
+  type = 'website',
+} = Astro.props;
+
+const siteName = `${profile.name.en} · ${profile.name.zh}`;
+const fullTitle = title ? `${title} — ${profile.name.en}` : siteName;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+
+// ---- command palette index ----
+const notes = await getNotes();
+const projects = await getProjects();
+const items: PaletteItem[] = [
+  { group: 'Go to', en: 'Index', zh: '目录', hint: '/', href: '/' },
+  { group: 'Go to', en: 'Notes', zh: '笔记', hint: '/notes', href: '/notes/' },
+  { group: 'Go to', en: 'Projects', zh: '项目', hint: '/projects', href: '/projects/' },
+  { group: 'Go to', en: 'Selected work', zh: '工作', hint: '§ 01', href: '/#work' },
+  { group: 'Go to', en: 'Publications', zh: '论文', hint: '§ 02', href: '/#research' },
+  { group: 'Go to', en: 'Trajectory', zh: '履历', hint: '§ 05', href: '/#trajectory', keywords: 'cv education experience' },
+  { group: 'Go to', en: 'Field plates', zh: '生活', hint: '§ 07', href: '/#plates', keywords: 'photos life' },
+  { group: 'Go to', en: 'Correspondence', zh: '联系', hint: '§ 08', href: '/#contact', keywords: 'email contact' },
+  ...notes.map((n) => ({
+    group: 'Notes',
+    en: n.data.title,
+    hint: fmtDate(n.data.date),
+    href: `/notes/${n.id}/`,
+    keywords: n.data.tags.join(' ') + ' ' + (n.data.description ?? ''),
+  })),
+  ...projects.map((p) => ({
+    group: 'Projects',
+    en: p.data.title,
+    zh: p.data.titleZh,
+    hint: String(p.data.year),
+    href: `/projects/${p.id}/`,
+    keywords: p.data.tags.join(' ') + ' ' + (p.data.org ?? ''),
+  })),
+  { group: 'Actions', en: 'Toggle light / dark', zh: '切换亮色 / 暗色', hint: 'T', action: 'theme' },
+  { group: 'Actions', en: 'Switch language', zh: '切换中英文', hint: 'L', action: 'lang' },
+  { group: 'Actions', en: 'Show typographic grid', zh: '显示排版网格', hint: 'G', action: 'grid' },
+  { group: 'Actions', en: 'Copy email address', zh: '复制邮箱', hint: profile.email, action: 'copy-email' },
+  { group: 'Actions', en: 'GitHub', hint: '↗', href: profile.links[0].href },
+  { group: 'Actions', en: 'RSS feed', hint: '/rss.xml', href: '/rss.xml' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={siteName} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f5f4ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)" />
+    <meta name="generator" content={Astro.generator} />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+          var t = localStorage.getItem('theme');
+          if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          d.dataset.theme = t;
+          var q = new URLSearchParams(location.search).get('lang');
+          var l = q === 'zh' || q === 'en' ? q : localStorage.getItem('lang');
+          if (!l) l = /^zh\b/i.test(navigator.language || '') ? 'zh' : 'en';
+          if (l === 'zh') { d.classList.add('zh'); d.lang = 'zh-CN'; }
+        } catch (e) {}
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <Masthead />
+    <main id="content">
+      <slot />
+    </main>
+    <Colophon />
+    <GridOverlay />
+    <Palette items={items} />
+    <div class="toast" role="status" aria-live="polite" data-toast></div>
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

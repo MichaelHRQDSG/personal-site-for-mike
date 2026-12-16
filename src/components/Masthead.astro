@@ -1,0 +1,48 @@
+---
+import T from './T.astro';
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const nav = [
+  { href: '/', n: '00', en: 'Index', zh: '目录', match: (p: string) => p === '/' },
+  { href: '/notes/', n: '01', en: 'Notes', zh: '笔记', match: (p: string) => p.startsWith('/notes') },
+  { href: '/projects/', n: '02', en: 'Projects', zh: '项目', match: (p: string) => p.startsWith('/projects') },
+];
+---
+<header class="masthead" data-masthead>
+  <div class="sheet">
+    <a class="mast-id c-rail" href="/" aria-label="Renqiang He — home">
+      <span class="mast-mark">R.&#8202;He<i>.</i></span>
+    </a>
+    <div class="mast-bar c-wide">
+      <nav class="mast-nav" aria-label="Primary">
+        {nav.map((item) => (
+          <a href={item.href} aria-current={item.match(path) ? 'page' : undefined}>
+            <span class="n">{item.n}</span><T en={item.en} zh={item.zh} />
+          </a>
+        ))}
+      </nav>
+      <div class="mast-tools">
+        <span class="clock" data-clock title="Local time, UTC+8">UTC+8 --:--</span>
+        <button class="tool" type="button" data-lang-toggle aria-label="Switch language / 切换语言">
+          <span class="lang-en">EN</span><span class="muted">/</span><span class="lang-zh">中</span>
+        </button>
+        <button class="tool" type="button" data-theme-toggle aria-label="Toggle dark mode">
+          <span class="theme-glyph" aria-hidden="true"></span>
+        </button>
+        <button class="tool palette-btn" type="button" data-palette-open aria-label="Search (Ctrl K)">
+          <span class="label"><T en="Search" zh="搜索" /></span> <kbd data-mod>Ctrl K</kbd>
+          <svg class="search-ico" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2" /><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.2" /></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+<style>
+  :global(html:not(.zh)) .lang-en,
+  :global(html.zh) .lang-zh {
+    color: var(--ink);
+  }
+  :global(html:not(.zh)) .lang-zh,
+  :global(html.zh) .lang-en {
+    color: var(--ink-3);
+  }
+</style>

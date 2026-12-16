@@ -1,0 +1,17 @@
+---
+/** 双语文本：两种语言都输出，由 <html class="zh"> 控制显示。 */
+interface Props {
+  en: string;
+  zh?: string;
+  html?: boolean;
+}
+const { en, zh, html = false } = Astro.props;
+const z = zh ?? en;
+---
+{zh === undefined || zh === en ? (
+  html ? <Fragment set:html={en} /> : en
+) : html ? (
+  <><span class="en" lang="en" set:html={en} /><span class="zh" lang="zh-CN" set:html={z} /></>
+) : (
+  <><span class="en" lang="en">{en}</span><span class="zh" lang="zh-CN">{z}</span></>
+)}
