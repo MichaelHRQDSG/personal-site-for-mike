@@ -8,7 +8,7 @@ import rehypeKatex from 'rehype-katex';
 // 部署到 GitHub Pages 的用户站点时，site 填 https://<用户名>.github.io
 // 如果部署到项目仓库（https://<用户名>.github.io/<仓库名>），还需要加上 base: '/<仓库名>'
 export default defineConfig({
-  site: 'https://michaelhrqdsg.github.io',
+  site: 'https://herenqiang.com',
   trailingSlash: 'ignore',
   integrations: [mdx(), sitemap()],
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },

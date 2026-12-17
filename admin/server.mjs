@@ -9,6 +9,7 @@
 // 保存 site.json 前会把旧版本备份到 .backup/；删除的笔记/项目会移到 .trash/。
 
 import http from 'node:http';
+import { spawn } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -90,6 +91,27 @@ async function writeAtomic(file, text) {
   const tmp = `${file}.${process.pid}.tmp`;
   await fs.writeFile(tmp, text, 'utf8');
   await fs.rename(tmp, file);
+}
+
+// ADMIN_PUBLISH=1 时，写操作完成后重新构建静态站点，Nginx 会直接读到新的 dist/。
+let publishQueue = Promise.resolve();
+function publishSite() {
+  if (process.env.ADMIN_PUBLISH !== '1') return Promise.resolve();
+  const job = publishQueue.then(async () => {
+    // 内容层会把条目缓存在 data-store.json。文件被删空时，这次缓存不会清掉，
+    // 构建就会把已经删除的笔记/项目再次写进 dist。
+    await fs.rm(path.join(ROOT, 'node_modules/.astro/data-store.json'), { force: true });
+    await new Promise((resolve, reject) => {
+      const child = spawn('npm', ['run', 'build'], { cwd: ROOT, stdio: 'inherit' });
+      child.on('error', reject);
+      child.on('exit', (code) => {
+        if (code === 0) resolve();
+        else reject(new HttpError(500, '内容已写入，但网站重新构建失败'));
+      });
+    });
+  });
+  publishQueue = job.catch(() => {});
+  return job;
 }
 
 /* ---------------- site.json ---------------- */
@@ -211,6 +233,7 @@ async function handle(req, res) {
       validateSite(data);
       await backupSite();
       await writeAtomic(SITE_JSON, JSON.stringify(data, null, 2) + '\n');
+      await publishSite();
       return send(res, 200, { ok: true, savedAt: new Date().toISOString() });
     }
   }
@@ -222,6 +245,7 @@ async function handle(req, res) {
     await fs.mkdir(UPLOADS, { recursive: true });
     const file = safeName(String(name));
     await fs.writeFile(path.join(UPLOADS, file), Buffer.from(b64, 'base64'));
+    await publishSite();
     return send(res, 200, { src: `/images/uploads/${file}` });
   }
 
@@ -242,6 +266,7 @@ async function handle(req, res) {
           if (e instanceof HttpError) throw e;
         }
         await fs.writeFile(target, template(name, String(title || clean)), 'utf8');
+        await publishSite();
         return send(res, 201, { file: `${clean}.md` });
       }
     } else {
@@ -254,12 +279,14 @@ async function handle(req, res) {
         const fm = frontmatter(text);
         if (!fm.title) throw new HttpError(400, '元信息里缺少 title');
         await writeAtomic(target, text);
+        await publishSite();
         return send(res, 200, { ok: true });
       }
       if (m === 'DELETE') {
         const dest = path.join(TRASH, name);
         await fs.mkdir(dest, { recursive: true });
         await fs.rename(target, path.join(dest, `${stamp()}-${file}`));
+        await publishSite();
         return send(res, 200, { ok: true });
       }
     }
