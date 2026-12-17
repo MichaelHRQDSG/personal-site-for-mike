@@ -4,66 +4,22 @@ import T from '../../components/T.astro';
 import { getProjects } from '../../lib/utils';
 
 const projects = await getProjects();
-const kinds = ['research', 'engineering', 'open-source', 'side'] as const;
-const kindName: Record<string, { en: string; zh: string }> = {
-  research: { en: 'research', zh: '研究' },
-  engineering: { en: 'engineering', zh: '工程' },
-  'open-source': { en: 'open source', zh: '开源' },
-  side: { en: 'side', zh: '业余' },
-};
-const statusName: Record<string, { en: string; zh: string }> = {
-  ongoing: { en: 'ongoing', zh: '进行中' },
-  shipped: { en: 'shipped', zh: '已交付' },
-  published: { en: 'published', zh: '已发表' },
-  archived: { en: 'archived', zh: '已归档' },
-};
-const present = kinds.filter((k) => projects.some((p) => p.data.kind === k));
+const byYear = new Map<number, typeof projects>();
+for (const p of projects) byYear.set(p.data.year, [...(byYear.get(p.data.year) ?? []), p]);
 ---
-<Base title="Projects" description="A catalogue of research and engineering projects by Renqiang He.">
-  <header class="sheet page-head">
-    <div class="c-rail"><span class="sec-num">§ 02</span></div>
-    <div class="c-main">
-      <h1 class="page-title"><T en="Projects" zh="项目" /></h1>
-      <p class="page-dek"><T en="A catalogue of research and engineering work, newest first. Each entry links to its notes, code or paper." zh="研究与工程工作的目录，按时间倒序。每个条目都链接到对应的说明、代码或论文。" /></p>
-    </div>
-  </header>
-  <div class="sheet" style="padding-bottom: 4rem">
-    <aside class="c-rail">
-      <div class="filter" data-pfilter role="group" aria-label="Filter by kind">
-        <button type="button" data-kind="" aria-pressed="true"><T en="all" zh="全部" /><span class="c">{projects.length}</span></button>
-        {present.map((k) => (
-          <button type="button" data-kind={k} aria-pressed="false"><T {...kindName[k]} /><span class="c">{projects.filter((p) => p.data.kind === k).length}</span></button>
+<Base title="Projects">
+  <h1 class="page-title"><T en="Projects" zh="项目" /></h1>
+  {[...byYear.entries()].map(([year, list]) => (
+    <>
+      <h2 class="year">{year}</h2>
+      <ul class="entries">
+        {list.map((p) => (
+          <li>
+            <a href={`/projects/${p.id}/`}><T en={p.data.title} zh={p.data.titleZh} /></a>
+            <span class="sub"><T en={p.data.summary} zh={p.data.summaryZh} /></span>
+          </li>
         ))}
-      </div>
-    </aside>
-    <div class="c-wide">
-      <table class="catalogue">
-        <thead><tr><th>No.</th><th><T en="Period" zh="时间" /></th><th><T en="Title" zh="名称" /></th><th><T en="Status" zh="状态" /></th></tr></thead>
-        <tbody>
-          {projects.map((p, i) => (
-            <tr data-kind={p.data.kind}>
-              <td class="no">P-{String(projects.length - i).padStart(2, '0')}</td>
-              <td class="yr">{p.data.period}</td>
-              <td class="ti">
-                <a href={`/projects/${p.id}/`}><T en={p.data.title} zh={p.data.titleZh} /></a>
-                <p><T en={p.data.summary} zh={p.data.summaryZh} /></p>
-                {p.data.links.length > 0 && <div class="links" style="margin-top:.5rem">{p.data.links.map((l) => <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}</div>}
-              </td>
-              <td class="kd"><T {...statusName[p.data.status]} /></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </div>
-  <script>
-    const wrap = document.querySelector('[data-pfilter]');
-    wrap?.addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]');
-      if (!b) return;
-      const k = b.dataset.kind!;
-      wrap.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      document.querySelectorAll<HTMLElement>('tr[data-kind]').forEach((tr) => (tr.hidden = !!k && tr.dataset.kind !== k));
-    });
-  </script>
+      </ul>
+    </>
+  ))}
 </Base>

@@ -3,11 +3,6 @@ import Base from '../layouts/Base.astro';
 import T from '../components/T.astro';
 ---
 <Base title="Not found">
-  <section class="sheet lost page-head">
-    <div class="c-rail"><span class="sec-num">§ 404</span></div>
-    <div class="c-main">
-      <h1 class="page-title"><T en="Not in the index." zh="目录里没有这一页。" /></h1>
-      <p class="page-dek"><T en="The page may have moved. Try the search — press <kbd>/</kbd> — or return to the" zh="页面可能已经移动。试试搜索（按 <kbd>/</kbd>），或者回到" html /> <a href="/"><T en="index" zh="首页" /></a>.</p>
-    </div>
-  </section>
+  <h1 class="page-title"><T en="Page not found" zh="页面不存在" /></h1>
+  <p><a href="/"><T en="Back to the home page" zh="回到首页" /></a></p>
 </Base>

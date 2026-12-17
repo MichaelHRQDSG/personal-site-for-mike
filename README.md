@@ -1,6 +1,6 @@
-# Working Notes — Renqiang He
+# Renqiang He · 和任强
 
-个人网站，按一份“工作论文”的样子排版：左栏是索引与元信息，中间是正文，右侧页边放注释。基于 [Astro](https://astro.build) 的纯静态站点，部署到 GitHub Pages。
+个人网站：一栏、一种字体、少量照片。基于 [Astro](https://astro.build) 的纯静态站点，部署到 GitHub Pages。
 
 ## 本地运行
 
@@ -13,11 +13,31 @@ npm run build      # 输出到 dist/
 npm run preview    # 预览构建结果
 ```
 
+## 内容后台
+
+```powershell
+npm run dev      # 终端 1：网站，http://localhost:4321
+npm run admin    # 终端 2：后台，http://localhost:4322
+```
+
+在后台里可以：
+
+- **网站信息**（个人简介、首页照片、论文、研究页、开源、生活页）：表单编辑，保存后写入 `src/data/site.json`；中英文并排填写，列表项可增删、上下移动；照片可直接上传。
+- **笔记 / 项目**：新建、编辑 Markdown 原文、插入图片、删除；对应 `src/content/notes/` 和 `src/content/projects/`。
+
+保存即写入本地文件；开着 `npm run dev` 时刷新网站就能看到。线上更新需要提交并推送（GitHub Actions 会重新构建）。
+
+- 上传的图片存到 `public/images/uploads/`。
+- 每次保存 `site.json` 前，旧版本备份到 `.backup/`（保留最近 30 份）；删除的笔记 / 项目移到 `.trash/`。两者都不进 git。
+- 后台只监听本机 `127.0.0.1`，没有登录，不会随网站部署；不要把它暴露到公网。
+
 ## 内容放在哪里
 
 | 想改什么 | 文件 |
 | --- | --- |
-| 姓名、摘要、邮箱、论文、履历、荣誉、生活照片 | `src/data/profile.ts` |
+| 姓名、简介（含 “More” 展开部分）、邮箱、论文、首页照片 | `src/data/site.json` |
+| 研究页（简介、论文、经历、开源） | `src/data/site.json` 里的 `publications`、`research`、`openSource` |
+| 生活页照片与说明 | `src/data/site.json` 里的 `life`；给笔记加 `life` 标签会同时出现在生活页 |
 | 博客 / 笔记 | `src/content/notes/*.md`（或 `.mdx`） |
 | 项目 | `src/content/projects/*.md` |
 | 图片 | `public/images/`（引用时写 `/images/...`） |
@@ -36,9 +56,8 @@ npm run new:note -- "my-first-note" "标题"
 支持的写法（示例见 `src/content/notes/colophon.md`）：
 
 - 公式：`$...$` 与 `$$...$$`（KaTeX，构建时渲染）
-- 脚注：`[^1]`，宽屏下自动排到页边，与引用行对齐
-- 代码块：亮/暗两套高亮，悬停可复制
-- 每篇笔记末尾自动生成 “Cite this note” BibTeX
+- 脚注：`[^1]`，排在文末
+- 代码块：亮/暗两套高亮
 
 ### 加一个项目
 
@@ -46,16 +65,13 @@ npm run new:note -- "my-first-note" "标题"
 npm run new:project -- "my-project" "Project title"
 ```
 
-`featured: true` 的项目出现在首页 “§ 01 Selected work”，其余进入 “§ 04 Projects” 与 `/projects/` 目录。`links` 可放代码、论文、Demo 链接。
+`featured: true` 的项目出现在首页的 Projects 列表，全部项目都在 `/projects/`。`links` 可放代码、论文、Demo 链接。
 
-## 交互
+## 其他
 
-- `Ctrl K` / `⌘ K` 或 `/`：全站搜索（页面、笔记、项目、操作）
-- `T`：亮 / 暗；`L`：中 / 英；`G`：显示排版网格
-- 首页 Fig. 1：可探测的点阵语谱图，可在 “真实 / 合成” 间切换（程序生成的示意，非实测数据）
-- § 05 履历：悬停时间轴上的色块与下方条目联动
-
-中英文：页面文字都在 `profile.ts` 与各 Markdown 的 `titleZh` / `summaryZh` 字段里成对出现；笔记本身按 `lang` 字段只写一种语言。
+- 右上角是二级页面入口：笔记、项目、研究、生活，以及中英文切换；首页简介点 “More” 展开。亮/暗色跟随系统设置。
+- 首页照片在后台“首页照片”里增删；也可以手动改 `site.json` 的 `photos`（`src` 缩略图、`full` 大图、`w`/`h` 像素尺寸）。
+- 中英文成对写在 `site.json` 与项目的 `titleZh` / `summaryZh` 里；笔记按 `lang` 字段只写一种语言。
 
 ## 部署到 GitHub Pages
 

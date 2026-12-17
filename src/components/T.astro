@@ -6,9 +6,9 @@ interface Props {
   html?: boolean;
 }
 const { en, zh, html = false } = Astro.props;
-const z = zh ?? en;
+const z = zh || en;
 ---
-{zh === undefined || zh === en ? (
+{!zh || zh === en ? (
   html ? <Fragment set:html={en} /> : en
 ) : html ? (
   <><span class="en" lang="en" set:html={en} /><span class="zh" lang="zh-CN" set:html={z} /></>

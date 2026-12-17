@@ -6,8 +6,8 @@ import { profile } from '../data/profile';
 export async function GET(context: APIContext) {
   const notes = (await getNotes()).filter((n) => !n.data.draft);
   return rss({
-    title: `${profile.name.en} — Working Notes`,
-    description: profile.abstract.en,
+    title: `${profile.name.en} — Notes`,
+    description: profile.bio.en,
     site: context.site!,
     items: notes.map((n) => ({
       title: n.data.title,

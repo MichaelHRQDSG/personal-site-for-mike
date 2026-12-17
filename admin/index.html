@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>内容后台 · Renqiang He</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/admin.css" />
+  </head>
+  <body>
+    <aside class="side">
+      <div class="brand">内容后台</div>
+      <nav id="nav">
+        <p class="group">网站信息 · site.json</p>
+        <a href="#profile" data-view="profile">个人简介</a>
+        <a href="#photos" data-view="photos">首页照片</a>
+        <a href="#publications" data-view="publications">论文</a>
+        <a href="#research" data-view="research">研究页</a>
+        <a href="#openSource" data-view="openSource">开源</a>
+        <a href="#life" data-view="life">生活页</a>
+        <p class="group">文章 · Markdown</p>
+        <a href="#notes" data-view="notes">笔记</a>
+        <a href="#projects" data-view="projects">项目</a>
+      </nav>
+      <p class="hint">修改会写入本地文件。<br />开着 <code>npm run dev</code> 时，保存后刷新网站即可看到。</p>
+    </aside>
+    <div class="main">
+      <header class="bar">
+        <h1 id="title">…</h1>
+        <span id="status" class="status"></span>
+        <a id="view-site" class="btn ghost" target="_blank" rel="noopener">查看网站 ↗</a>
+        <button id="save" class="btn primary" type="button" disabled>保存</button>
+      </header>
+      <section id="view" class="view"></section>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden />
+    <script src="/admin.js" type="module"></script>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+import { life } from '../data/profile';
+import { getNotes, fmtDate } from '../lib/utils';
+
+// 带 life 标签的笔记会出现在这一页
+const notes = (await getNotes()).filter((n) => n.data.tags.includes('life'));
+---
+<Base title="Life">
+  <h1 class="page-title"><T en="Life" zh="生活" /></h1>
+  <p><T en={life.intro.en} zh={life.intro.zh} /></p>
+
+  <div class="gallery">
+    {life.photos.map((p) => (
+      <figure>
+        <a href={p.full || p.src}>
+          <img src={p.src} alt={p.caption?.en ?? ''} width={p.w} height={p.h} loading="lazy" decoding="async" />
+        </a>
+        {p.caption?.en && <figcaption><T en={p.caption.en} zh={p.caption.zh} /></figcaption>}
+      </figure>
+    ))}
+  </div>
+
+  {notes.length > 0 && (
+    <section class="section">
+      <h2><T en="Field notes" zh="随笔" /></h2>
+      <ul class="entries">
+        {notes.map((n) => (
+          <li lang={n.data.lang === 'zh' ? 'zh-CN' : 'en'}>
+            <a href={`/notes/${n.id}/`}>{n.data.title}</a>
+            <span class="sub">{fmtDate(n.data.date)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>

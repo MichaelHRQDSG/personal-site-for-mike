@@ -1,14 +1,14 @@
 ---
-title: 写在前面：这本笔记如何排版
-description: 关于这个站点的结构、写作方式，以及一份可以照抄的 Markdown 示例。
+title: 写在前面
+description: 这个站点怎么写、怎么排版，附一份可以照抄的 Markdown 示例。
 date: 2026-12-16
 tags: [meta, writing]
 lang: zh
 ---
 
-这里会放一些研究笔记、读论文的摘录、工程上的踩坑记录，偶尔也有山里的见闻。整个站点按一份“工作论文”的样子排版：左栏是索引，中间是正文，右侧页边留给注释。[^margin]
+这里会放一些研究笔记、读论文的摘录、工程上的踩坑记录，偶尔也有山里的见闻。排版尽量简单：一栏正文，一种字体。[^footnote]
 
-[^margin]: 在宽屏上，Markdown 的脚注会自动移到页边，和引用它的那一行对齐；在手机上则回到文末。写作时只需要用普通的 `[^1]` 语法。
+[^footnote]: 脚注用普通的 `[^1]` 语法，会排在文末。
 
 ## 写一篇新笔记
 
@@ -72,7 +72,3 @@ def log_ratio(policy_logp: torch.Tensor, ref_logp: torch.Tensor) -> torch.Tensor
 ```md
 ![图注文字](/images/notes/example.jpg)
 ```
-
-## 快捷键
-
-按 <kbd>Ctrl</kbd> + <kbd>K</kbd>（Mac 上是 <kbd>⌘</kbd> + <kbd>K</kbd>）可以随时搜索整个站点；<kbd>T</kbd> 切换亮暗，<kbd>L</kbd> 切换中英文，<kbd>G</kbd> 显示排版网格。

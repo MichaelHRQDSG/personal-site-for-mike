@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+import { publications, research, openSource } from '../data/profile';
+import { getProjects } from '../lib/utils';
+
+const projects = (await getProjects()).filter((p) => p.data.kind === 'research');
+---
+<Base title="Research">
+  <h1 class="page-title"><T en="Research" zh="研究" /></h1>
+  <p><T en={research.intro.en} zh={research.intro.zh} /></p>
+
+  <section class="section">
+    <h2><T en="Publications" zh="论文" /></h2>
+    <ul class="entries">
+      {publications.map((p) => (
+        <li>
+          {p.href ? <a href={p.href}><T en={p.title.en} zh={p.title.zh} /></a> : <T en={p.title.en} zh={p.title.zh} />}
+          <span class="sub">
+            <T en={p.venue.en} zh={p.venue.zh} />, {p.year}{p.note && <> · <T en={p.note.en} zh={p.note.zh} /></>}
+            {p.links?.map((l) => <> · <a href={l.href}>{l.label}</a></>)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2><T en="Experience" zh="经历" /></h2>
+    <ul class="entries">
+      {research.experience.map((e) => (
+        <li>
+          <T en={e.title.en} zh={e.title.zh} /> <span class="aside">— <T en={e.org.en} zh={e.org.zh} /></span>
+          <span class="sub">{e.period} · <T en={e.detail.en} zh={e.detail.zh} /></span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {projects.length > 0 && (
+    <section class="section">
+      <h2><T en="Research projects" zh="研究项目" /></h2>
+      <ul class="list">
+        {projects.map((p) => (
+          <li><a href={`/projects/${p.id}/`}><T en={p.data.title} zh={p.data.titleZh} /></a> <span class="aside">({p.data.year})</span></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="section">
+    <h2><T en="Open source" zh="开源" /></h2>
+    <p>
+      <T en="Contributor to" zh="参与" />{' '}
+      {openSource.map((o, i) => <>{i > 0 && <T en=" and " zh="、" />}<a href={o.href}>{o.label}</a></>)}
+      <T en="; the projects together carry more than 10k stars." zh="，相关项目累计超过 10k stars。" />
+    </p>
+  </section>
+</Base>

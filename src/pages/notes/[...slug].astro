@@ -1,57 +1,20 @@
 ---
 import { render } from 'astro:content';
 import Article from '../../layouts/Article.astro';
-import T from '../../components/T.astro';
 import { getNotes, fmtDate, readingMinutes, type Note } from '../../lib/utils';
-import { profile } from '../../data/profile';
 
 export async function getStaticPaths() {
   const notes = await getNotes();
-  return notes.map((note, i) => ({
-    params: { slug: note.id },
-    props: { note, newer: notes[i - 1], older: notes[i + 1] },
-  }));
+  return notes.map((note) => ({ params: { slug: note.id }, props: { note } }));
 }
 interface Props {
   note: Note;
-  newer?: Note;
-  older?: Note;
 }
-const { note, newer, older } = Astro.props;
-const { Content, headings } = await render(note);
+const { note } = Astro.props;
+const { Content } = await render(note);
 const d = note.data;
-const url = new URL(`/notes/${note.id}/`, Astro.site).href;
-const meta = [
-  { en: 'Filed', zh: '日期', value: fmtDate(d.date) },
-  ...(d.updated ? [{ en: 'Revised', zh: '修订', value: fmtDate(d.updated) }] : []),
-  { en: 'Length', zh: '篇幅', value: `${readingMinutes(note.body)} min` },
-  ...(d.tags.length ? [{ en: 'Tags', zh: '标签', value: d.tags.map((t) => `#${t}`).join(' ') }] : []),
-];
-const cite = `@misc{he${d.date.getUTCFullYear()}${note.id.replace(/[^a-z0-9]/gi, '')},
-  author       = {${profile.name.en}},
-  title        = {${d.title}},
-  year         = {${d.date.getUTCFullYear()}},
-  howpublished = {\\url{${url}}},
-  note         = {Working notes}
-}`;
+const byline = [fmtDate(d.date), d.updated && `rev. ${fmtDate(d.updated)}`, `${readingMinutes(note.body)} min`].filter(Boolean).join(' · ');
 ---
-<Article title={d.title} dek={d.description} lang={d.lang} crumb={{ href: '/notes/', en: 'Notes', zh: '笔记' }} headings={headings} meta={meta}>
+<Article title={d.title} dek={d.description} byline={byline} lang={d.lang} back={{ href: '/notes/', en: 'All notes', zh: '全部笔记' }}>
   <Content />
-  <Fragment slot="after">
-    <div class="apparatus">
-      <details>
-        <summary><T en="Cite this note" zh="引用本文" /></summary>
-        <pre id="cite-src">{cite}</pre>
-        <div class="links"><button type="button" data-copy data-copy-src="cite-src" data-copy-msg="BibTeX copied">copy BibTeX</button></div>
-      </details>
-      <details>
-        <summary><T en="Reply by email" zh="通过邮件回复" /></summary>
-        <p class="meta" style="margin-top:.6rem"><a href={`mailto:${profile.email}?subject=${encodeURIComponent('Re: ' + d.title)}`}>{profile.email}</a></p>
-      </details>
-      <nav class="pager meta" aria-label="More notes">
-        <div>{older && <a href={`/notes/${older.id}/`}>← <T en="Older" zh="更早" /><span class="pt">{older.data.title}</span></a>}</div>
-        <div class="next">{newer && <a href={`/notes/${newer.id}/`}><T en="Newer" zh="更新" /> →<span class="pt">{newer.data.title}</span></a>}</div>
-      </nav>
-    </div>
-  </Fragment>
 </Article>

@@ -1,0 +1,228 @@
+{
+  "profile": {
+    "name": {
+      "en": "Renqiang He",
+      "zh": "和任强"
+    },
+    "email": "hrqdsg@163.com",
+    "github": "https://github.com/MichaelHRQDSG",
+    "bio": {
+      "en": "I am an AI algorithm engineer at Malanshan Audio-Video Laboratory, where I work on agents and multimodal models for audio and video.",
+      "zh": "我是马栏山音视频实验室的 AI 算法工程师，做面向音视频的智能体与多模态模型。"
+    },
+    "more": [
+      {
+        "en": "Before this, I led a study of synthetic spoken misinformation with CUHK-Shenzhen and Huawei, which received the Best Student Paper award at IEEE SLT 2024, and built LLM applications at NIO and FORVIA.",
+        "zh": "此前，我在香港中文大学（深圳）与华为的合作中负责合成语音虚假信息检测研究，论文获 IEEE SLT 2024 最佳学生论文；也在蔚来和 FORVIA 做过大模型应用。"
+      },
+      {
+        "en": "I studied software engineering and computer technology at Beijing Institute of Technology. I am from Lijiang, and spend as much time as I can in the mountains.",
+        "zh": "本科和硕士都在北京理工大学，分别读软件工程和计算机技术。我来自丽江，有空就往山里跑。"
+      }
+    ]
+  },
+  "photos": [
+    {
+      "src": "/images/plates/hero-sm.jpg",
+      "full": "/images/plates/hero.jpg",
+      "alt": "In the mountains",
+      "w": 517,
+      "h": 720
+    },
+    {
+      "src": "/images/plates/highland-sm.jpg",
+      "full": "/images/plates/highland.jpg",
+      "alt": "The highlands",
+      "w": 720,
+      "h": 480
+    },
+    {
+      "src": "/images/plates/snow-sm.jpg",
+      "full": "/images/plates/snow.jpg",
+      "alt": "Snow days",
+      "w": 540,
+      "h": 720
+    }
+  ],
+  "publications": [
+    {
+      "title": {
+        "en": "SpMis: An Investigation of Synthetic Spoken Misinformation Detection",
+        "zh": ""
+      },
+      "venue": {
+        "en": "IEEE SLT",
+        "zh": "IEEE SLT"
+      },
+      "year": 2024,
+      "note": {
+        "en": "Best Student Paper",
+        "zh": "最佳学生论文"
+      },
+      "href": "https://arxiv.org/abs/2409.11308",
+      "links": [
+        {
+          "label": "arXiv",
+          "href": "https://arxiv.org/abs/2409.11308"
+        },
+        {
+          "label": "Dataset",
+          "href": "https://huggingface.co/datasets/amphion/spmis"
+        }
+      ]
+    },
+    {
+      "title": {
+        "en": "A Single-Stage Unsupervised Visible-Infrared Person Re-Identification Method",
+        "zh": "一种单阶段无监督可见光-红外跨模态行人重识别方法"
+      },
+      "venue": {
+        "en": "Computer Science",
+        "zh": "《计算机科学》"
+      },
+      "year": 2023,
+      "note": {
+        "en": "",
+        "zh": ""
+      },
+      "href": "",
+      "links": []
+    }
+  ],
+  "research": {
+    "intro": {
+      "en": "My research is about speech and multimodal models: how synthetic voices can be used to mislead, how to detect it, and how to build agents that listen and speak well.",
+      "zh": "我的研究围绕语音与多模态模型：合成语音如何被用来误导、怎样检测它，以及如何构建会听、会说的智能体。"
+    },
+    "experience": [
+      {
+        "period": "2024.07 — 2024.11",
+        "title": {
+          "en": "Research lead, spoken misinformation",
+          "zh": "研究组长 · 语音虚假信息检测"
+        },
+        "org": {
+          "en": "CUHK-Shenzhen × Huawei Singapore",
+          "zh": "香港中文大学（深圳）× 华为（新加坡）"
+        },
+        "detail": {
+          "en": "Proposed the task, built the dataset with TTS, and assembled a three-stage detection pipeline; wrote the paper.",
+          "zh": "提出任务，用 TTS 构建数据集，搭建三阶段检测流程，并完成论文写作。"
+        }
+      },
+      {
+        "period": "2022.09 — 2025.06",
+        "title": {
+          "en": "M.Eng., Computer Technology",
+          "zh": "计算机技术 · 硕士"
+        },
+        "org": {
+          "en": "Beijing Institute of Technology",
+          "zh": "北京理工大学"
+        },
+        "detail": {
+          "en": "Unsupervised visible-infrared person re-identification. Top 5% of the major.",
+          "zh": "无监督可见光-红外跨模态行人重识别。专业前 5%。"
+        }
+      }
+    ]
+  },
+  "openSource": [
+    {
+      "label": "Amphion",
+      "href": "https://github.com/open-mmlab/Amphion"
+    },
+    {
+      "label": "OpenMMLab",
+      "href": "https://github.com/open-mmlab"
+    }
+  ],
+  "life": {
+    "intro": {
+      "en": "I am from Lijiang. Most of these were taken between the lab and the mountains.",
+      "zh": "我来自丽江。这些照片大多拍在实验室和山之间。"
+    },
+    "photos": [
+      {
+        "src": "/images/plates/ridge-sm.jpg",
+        "full": "/images/plates/ridge.jpg",
+        "w": 480,
+        "h": 720,
+        "caption": {
+          "en": "On the ridge",
+          "zh": "山脊"
+        }
+      },
+      {
+        "src": "/images/plates/highland-sm.jpg",
+        "full": "/images/plates/highland.jpg",
+        "w": 720,
+        "h": 480,
+        "caption": {
+          "en": "The highlands",
+          "zh": "高原"
+        }
+      },
+      {
+        "src": "/images/plates/overlook-sm.jpg",
+        "full": "/images/plates/overlook.jpg",
+        "w": 480,
+        "h": 720,
+        "caption": {
+          "en": "Over the valley",
+          "zh": "山谷"
+        }
+      },
+      {
+        "src": "/images/plates/snow-sm.jpg",
+        "full": "/images/plates/snow.jpg",
+        "w": 540,
+        "h": 720,
+        "caption": {
+          "en": "Snow days",
+          "zh": "雪场"
+        }
+      },
+      {
+        "src": "/images/plates/pasture-sm.jpg",
+        "full": "/images/plates/pasture.jpg",
+        "w": 480,
+        "h": 720,
+        "caption": {
+          "en": "Open fields",
+          "zh": "草地"
+        }
+      },
+      {
+        "src": "/images/plates/hero-sm.jpg",
+        "full": "/images/plates/hero.jpg",
+        "w": 517,
+        "h": 720,
+        "caption": {
+          "en": "Below the peaks",
+          "zh": "雪山下"
+        }
+      },
+      {
+        "src": "/images/plates/night-sm.jpg",
+        "full": "/images/plates/night.jpg",
+        "w": 540,
+        "h": 720,
+        "caption": {
+          "en": "After dark",
+          "zh": "夜里"
+        }
+      },
+      {
+        "src": "/images/plates/graduation-sm.jpg",
+        "full": "/images/plates/graduation.jpg",
+        "w": 480,
+        "h": 720,
+        "caption": {
+          "en": "Graduation",
+          "zh": "毕业"
+        }
+      }
+    ]
+  }
+}

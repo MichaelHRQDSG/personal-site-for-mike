@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import T from '../../components/T.astro';
-import { getNotes, fmtDate, readingMinutes } from '../../lib/utils';
+import { getNotes, fmtDate } from '../../lib/utils';
 
 const notes = await getNotes();
 const byYear = new Map<number, typeof notes>();
@@ -9,60 +9,21 @@ for (const n of notes) {
   const y = n.data.date.getUTCFullYear();
   byYear.set(y, [...(byYear.get(y) ?? []), n]);
 }
-const tagCount = new Map<string, number>();
-notes.forEach((n) => n.data.tags.forEach((t) => tagCount.set(t, (tagCount.get(t) ?? 0) + 1)));
-const tags = [...tagCount.entries()].sort((a, b) => b[1] - a[1]);
 ---
-<Base title="Notes" description="Research notes, reading notes and field notes by Renqiang He.">
-  <header class="sheet page-head">
-    <div class="c-rail"><span class="sec-num">§ 01</span></div>
-    <div class="c-main">
-      <h1 class="page-title"><T en="Notes" zh="笔记" /></h1>
-      <p class="page-dek"><T en="Working notes on speech, agents and generative models; reading notes; the occasional dispatch from the mountains." zh="关于语音、智能体与生成模型的工作笔记，读论文的摘录，偶尔也有来自山里的见闻。" /></p>
-    </div>
-  </header>
-  <div class="sheet" style="padding-bottom: 4rem">
-    <aside class="c-rail">
-      {tags.length > 0 && (
-        <div class="filter" data-filter role="group" aria-label="Filter by tag">
-          <button type="button" data-tag="" aria-pressed="true"><T en="all" zh="全部" /><span class="c">{notes.length}</span></button>
-          {tags.map(([t, c]) => <button type="button" data-tag={t} aria-pressed="false">{t}<span class="c">{c}</span></button>)}
-        </div>
-      )}
-    </aside>
-    <div class="c-main">
-      {notes.length === 0 && <p class="empty"><T en="Nothing yet." zh="还没有内容。" /></p>}
-      {[...byYear.entries()].map(([year, list]) => (
-        <section class="year-group" data-year-group>
-          <h2 class="year-label">{year}</h2>
-          <ul class="ledger">
-            {list.map((n) => (
-              <li data-tags={n.data.tags.join('|')}>
-                <a href={`/notes/${n.id}/`} lang={n.data.lang === 'zh' ? 'zh-CN' : 'en'}>
-                  <span class="when">{fmtDate(n.data.date).slice(5)}{n.data.draft && ' · draft'}</span>
-                  <span><span class="t">{n.data.title}</span>{n.data.description && <span class="d">{n.data.description}</span>}</span>
-                  <span class="len">{readingMinutes(n.body)} min</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
-  </div>
-  <script>
-    const wrap = document.querySelector('[data-filter]');
-    wrap?.addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-tag]');
-      if (!b) return;
-      const tag = b.dataset.tag!;
-      wrap.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      document.querySelectorAll<HTMLElement>('li[data-tags]').forEach((li) => {
-        li.hidden = !!tag && !li.dataset.tags!.split('|').includes(tag);
-      });
-      document.querySelectorAll<HTMLElement>('[data-year-group]').forEach((g) => {
-        g.hidden = !g.querySelector('li[data-tags]:not([hidden])');
-      });
-    });
-  </script>
+<Base title="Notes">
+  <h1 class="page-title"><T en="Notes" zh="笔记" /></h1>
+  {notes.length === 0 && <p class="empty"><T en="Nothing here yet." zh="还没有内容。" /></p>}
+  {[...byYear.entries()].map(([year, list]) => (
+    <>
+      <h2 class="year">{year}</h2>
+      <ul class="entries">
+        {list.map((n) => (
+          <li lang={n.data.lang === 'zh' ? 'zh-CN' : 'en'}>
+            <a href={`/notes/${n.id}/`}>{n.data.title}</a>{n.data.draft && <span class="aside"> (draft)</span>}
+            <span class="sub">{fmtDate(n.data.date)}{n.data.description && ` — ${n.data.description}`}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  ))}
 </Base>
