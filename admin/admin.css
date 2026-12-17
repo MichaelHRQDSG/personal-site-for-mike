@@ -94,3 +94,7 @@ input:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent
   .side { position: static; height: auto; }
   .split, .photo, .pair { grid-template-columns: 1fr; }
 }
+
+.head-actions { display: inline-flex; gap: 6px; }
+.drop-hint { margin: 0; padding: 10px 12px; font-size: 12px; color: var(--muted); border-top: 1px dashed var(--line); text-align: center; }
+.files.drag { outline: 2px dashed var(--accent); outline-offset: -4px; background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }

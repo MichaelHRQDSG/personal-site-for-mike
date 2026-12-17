@@ -15,12 +15,13 @@ const home = Astro.url.pathname === '/' || Astro.url.pathname === '/index.html';
 const fullTitle = title ? `${title} — ${profile.name.en}` : `${profile.name.en} · ${profile.name.zh}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const nav = [
+  { href: '/', en: 'Home', zh: '首页' },
   { href: '/notes/', en: 'Notes', zh: '笔记' },
   { href: '/projects/', en: 'Projects', zh: '项目' },
   { href: '/research/', en: 'Research', zh: '研究' },
   { href: '/life/', en: 'Life', zh: '生活' },
 ];
-const current = (href: string) => Astro.url.pathname.startsWith(href);
+const current = (href: string) => (href === '/' ? home : Astro.url.pathname.startsWith(href));
 ---
 <!doctype html>
 <html lang="en">

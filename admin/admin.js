@@ -355,6 +355,93 @@ async function createFile() {
   }
 }
 
+/* ---- 导入 .md 文件（可同时选上文中引用的图片） ---- */
+const MD_RE = /\.(md|markdown|mdx)$/i;
+const IMG_RE = /\.(jpe?g|png|webp|gif|avif)$/i;
+const readText = (file) =>
+  new Promise((ok, fail) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result);
+    r.onerror = fail;
+    r.readAsText(file, 'utf-8');
+  });
+const baseName = (p) => {
+  const last = String(p).split(/[\\/]/).pop().split(/[?#]/)[0];
+  try {
+    return decodeURIComponent(last).toLowerCase();
+  } catch {
+    return last.toLowerCase();
+  }
+};
+
+async function importFiles(fileList) {
+  const c = state.coll;
+  const files = [...fileList];
+  const mds = files.filter((f) => MD_RE.test(f.name));
+  const imgs = files.filter((f) => IMG_RE.test(f.name));
+  if (!mds.length) {
+    toast('请选择 .md / .markdown / .mdx 文件（可同时选上其中引用的图片）', true);
+    return;
+  }
+  if (c.dirty && !confirm('当前文件有未保存的修改，放弃并导入？')) return;
+
+  try {
+    // 1. 先上传一起选中的图片，记下“文件名 → 网站路径”
+    const map = new Map();
+    for (const img of imgs) {
+      toast(`上传图片 ${img.name}…`);
+      const data = await readDataUrl(img);
+      const { src } = await api('/api/upload', { method: 'POST', body: { name: img.name, data } });
+      map.set(img.name.toLowerCase(), src);
+    }
+
+    // 2. 逐个导入 md，把正文里指向这些图片的相对路径换成上传后的地址
+    let last = null;
+    let done = 0;
+    const missing = new Set();
+    for (const md of mds) {
+      let text = await readText(md);
+      text = text.replace(/(!\[[^\]]*\]\()(<?)([^)\s>]+)(>?)((?:\s+"[^"]*")?\))/g, (all, pre, _lt, url, _gt, post) => {
+        if (/^(https?:|\/|data:)/i.test(url)) return all;
+        const hit = map.get(baseName(url));
+        return hit ? `${pre}${hit}${post}` : all;
+      });
+      let res;
+      try {
+        res = await api(`/api/import/${c.name}`, { method: 'POST', body: { filename: md.name, text } });
+      } catch (e) {
+        if (!/已存在/.test(e.message)) throw e;
+        if (!confirm(`${e.message}\n要用 ${md.name} 覆盖它吗？`)) continue;
+        res = await api(`/api/import/${c.name}`, { method: 'POST', body: { filename: md.name, text, overwrite: true } });
+      }
+      (res.missingImages || []).forEach((n) => missing.add(n));
+      last = res.file;
+      done++;
+    }
+
+    c.dirty = false;
+    await loadList(c.name);
+    if (last) await openFile(last);
+    else renderCollection();
+    let msg = `已导入 ${done} 个文件`;
+    if (missing.size)
+      msg += `；${missing.size} 张图片没有一起上传（${[...missing].slice(0, 3).join('、')}${missing.size > 3 ? '…' : ''}），已指向 /images/notes/，把图片放进 public/images/notes/ 或用“插入图片”替换即可`;
+    toast(msg, missing.size > 0);
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+function pickMarkdown() {
+  const input = $('#md-input');
+  input.value = '';
+  input.click();
+}
+$('#md-input').addEventListener('change', (e) => {
+  const files = e.target.files;
+  if (files?.length && state.coll) importFiles(files);
+});
+
 async function deleteFile() {
   const c = state.coll;
   if (!c.file || !confirm(`删除 ${c.file}？\n文件会移到项目里的 .trash/ 文件夹，可以找回。`)) return;
@@ -383,9 +470,30 @@ function renderCollection() {
     );
   }
   const files = h('div', { class: 'files' },
-    h('div', { class: 'head' }, h('strong', {}, `${c.items.filter((i) => !i.template).length} 篇`), h('button', { class: 'btn small', type: 'button', onclick: createFile }, '+ 新建')),
+    h('div', { class: 'head' },
+      h('strong', {}, `${c.items.filter((i) => !i.template).length} 篇`),
+      h('span', { class: 'head-actions' },
+        h('button', { class: 'btn small', type: 'button', onclick: pickMarkdown, title: '可多选，也可以把文件拖到这里' }, '上传 .md'),
+        h('button', { class: 'btn small', type: 'button', onclick: createFile }, '+ 新建'),
+      ),
+    ),
     list,
+    h('p', { class: 'drop-hint' }, '把 .md 文件（连同其中的图片）拖到这里也可以导入'),
   );
+  // 拖拽导入
+  files.addEventListener('dragover', (e) => {
+    if (![...(e.dataTransfer?.types || [])].includes('Files')) return;
+    e.preventDefault();
+    files.classList.add('drag');
+  });
+  files.addEventListener('dragleave', (e) => {
+    if (!files.contains(e.relatedTarget)) files.classList.remove('drag');
+  });
+  files.addEventListener('drop', (e) => {
+    e.preventDefault();
+    files.classList.remove('drag');
+    if (e.dataTransfer?.files?.length) importFiles(e.dataTransfer.files);
+  });
 
   let editor;
   if (!c.file) {

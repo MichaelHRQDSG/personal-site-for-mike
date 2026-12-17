@@ -186,6 +186,100 @@ function template(name, title) {
   return `---\ntitle: ${yaml(title)}\ntitleZh:\nsummary: One sentence.\nsummaryZh: 一句话简介。\nyear: ${d.getFullYear()}\nperiod: ${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')} — now\nkind: research\nstatus: ongoing\ntags: []\nlinks: []\nfeatured: false\norder: 10\n---\n\n项目的详细介绍（可选）。\n`;
 }
 
+/* ---------------- markdown import ---------------- */
+// 把外部 .md 文件整理成符合本站 schema 的笔记 / 项目：
+// 没有元信息就补上；缺 title / date 等必填项就补齐；tags 写成单个词时改成列表。
+
+function slugFromFilename(filename) {
+  const base = path.basename(String(filename)).replace(/\.(md|markdown|mdx)$/i, '');
+  return base.toLowerCase().trim().replace(/[^a-z0-9一-龥-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+}
+
+function guessLang(text) {
+  const cjk = (text.match(/[一-龥]/g) || []).length;
+  const latin = (text.match(/[A-Za-z]+/g) || []).length;
+  return cjk > latin * 0.5 ? 'zh' : 'en';
+}
+
+function firstParagraph(body) {
+  for (const block of body.split(/\n\s*\n/)) {
+    const t = block.trim();
+    if (t && !/^(#|```|!\[|>|\||-{3,}|\* |- |\d+\. )/.test(t)) return t.replace(/\s+/g, ' ').replace(/[*_`[\]]/g, '').slice(0, 160);
+  }
+  return '';
+}
+
+// 正文里的相对图片路径（./img/a.png）在构建时会被当成需要打包的文件，找不到就会让整站构建失败。
+// 这里统一改写成 /images/notes/<文件名>：构建不受影响，把图片放进 public/images/notes/ 即可显示。
+function fixRelativeImages(body, missing) {
+  return body.replace(/(!\[[^\]]*\]\()(<?)([^)\s>]+)(>?)((?:\s+"[^"]*")?\))/g, (all, pre, _lt, url, _gt, post) => {
+    if (/^(https?:|\/|data:|#)/i.test(url)) return all;
+    const base = url.split(/[\\/]/).pop().split(/[?#]/)[0];
+    if (!base) return all;
+    missing.push(base);
+    return `${pre}/images/notes/${encodeURI(decodeURIComponentSafe(base))}${post}`;
+  });
+}
+function decodeURIComponentSafe(s) {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
+function normaliseMarkdown(name, raw, filename, missing = []) {
+  let text = String(raw).replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+  let fmLines = [];
+  let body = text;
+  const m = /^---\n([\s\S]*?)\n---\n?/.exec(text);
+  if (m) {
+    fmLines = m[1].split('\n');
+    body = text.slice(m[0].length);
+  }
+  const has = (k) => fmLines.some((l) => new RegExp(`^${k}:\\s*\\S`).test(l));
+  const set = (k, v) => {
+    const i = fmLines.findIndex((l) => new RegExp(`^${k}:`).test(l));
+    const line = `${k}: ${v}`;
+    if (i >= 0) fmLines[i] = line;
+    else fmLines.push(line);
+  };
+
+  // 标题：优先元信息，其次正文第一个 “# 标题”（同时从正文里去掉，避免重复），最后用文件名
+  if (!has('title')) {
+    const h1 = /^#\s+(.+?)\s*#*\s*$/m.exec(body);
+    let title = '';
+    if (h1 && body.slice(0, h1.index).trim() === '') {
+      title = h1[1].trim();
+      body = body.slice(h1.index + h1[0].length);
+    } else {
+      title = path.basename(String(filename)).replace(/\.(md|markdown|mdx)$/i, '');
+    }
+    set('title', yaml(title));
+  }
+  body = fixRelativeImages(body.replace(/^\n+/, ''), missing);
+
+  // 单个 tags 词（tags: foo 或 tags: foo, bar）改成列表
+  const ti = fmLines.findIndex((l) => /^tags:\s*\S/.test(l));
+  if (ti >= 0 && !/^tags:\s*\[/.test(fmLines[ti])) {
+    const parts = fmLines[ti].replace(/^tags:\s*/, '').split(/[,，]/).map((t) => t.trim()).filter(Boolean);
+    fmLines[ti] = `tags: [${parts.map(yaml).join(', ')}]`;
+  }
+
+  if (name === 'notes') {
+    if (!has('date')) set('date', today());
+    if (!has('lang')) set('lang', guessLang(body));
+  } else {
+    const y = new Date().getFullYear();
+    if (!has('summary')) set('summary', yaml(firstParagraph(body) || 'To be written.'));
+    if (!has('year')) set('year', String(y));
+    if (!has('period')) set('period', yaml(String(y)));
+  }
+
+  const fm = fmLines.filter((l, i, a) => !(l.trim() === '' && (i === 0 || i === a.length - 1))).join('\n');
+  return `---\n${fm}\n---\n\n${body.trimEnd()}\n`;
+}
+
 /* ---------------- uploads ---------------- */
 function safeName(name) {
   const ext = (path.extname(name) || '.jpg').toLowerCase();
@@ -247,6 +341,25 @@ async function handle(req, res) {
     await fs.writeFile(path.join(UPLOADS, file), Buffer.from(b64, 'base64'));
     await publishSite();
     return send(res, 200, { src: `/images/uploads/${file}` });
+  }
+
+  // 导入外部 Markdown 文件：{ filename, text, overwrite? }
+  const im = /^\/api\/import\/([a-z]+)$/.exec(p);
+  if (im && m === 'POST') {
+    const name = im[1];
+    collectionDir(name);
+    const { filename, text, overwrite } = await readJson(req);
+    if (typeof text !== 'string' || !text.trim()) throw new HttpError(400, '文件是空的');
+    if (!/\.(md|markdown|mdx)$/i.test(String(filename || ''))) throw new HttpError(400, '只支持 .md / .markdown / .mdx 文件');
+    const slug = slugFromFilename(filename) || `${name === 'notes' ? 'note' : 'project'}-${stamp().toLowerCase()}`;
+    const file = `${slug}${/\.mdx$/i.test(filename) ? '.mdx' : '.md'}`;
+    const target = fileIn(name, file);
+    const exists = await fs.access(target).then(() => true, () => false);
+    if (exists && !overwrite) throw new HttpError(409, `已存在同名文件：${file}`);
+    const missing = [];
+    await writeAtomic(target, normaliseMarkdown(name, text, filename, missing));
+    await publishSite();
+    return send(res, exists ? 200 : 201, { file, replaced: exists, missingImages: missing });
   }
 
   const cm = /^\/api\/content\/([a-z]+)(?:\/(.+))?$/.exec(p);
