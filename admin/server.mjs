@@ -123,7 +123,7 @@ async function backupSite() {
 }
 
 function validateSite(d) {
-  const need = ['profile', 'photos', 'publications', 'research', 'openSource', 'life'];
+  const need = ['profile', 'publications', 'research', 'openSource', 'life'];
   if (!d || typeof d !== 'object' || Array.isArray(d)) throw new HttpError(400, '数据必须是一个对象');
   for (const k of need) if (!(k in d)) throw new HttpError(400, `缺少字段：${k}`);
   if (!d.profile?.name?.en) throw new HttpError(400, '姓名（英文）不能为空');

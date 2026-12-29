@@ -19,8 +19,7 @@ function h(tag, attrs = {}, ...children) {
 
 /* ---------------- config ---------------- */
 const VIEWS = {
-  profile: { title: '个人简介', path: ['profile'], help: '首页顶部的姓名、简介与联系方式。' },
-  photos: { title: '首页照片', path: ['photos'], help: '首页简介下方的一排照片，建议 2–4 张。' },
+  profile: { title: '个人简介', path: ['profile'], help: '首页顶部的问候语、照片、近况、简介与联系方式。' },
   publications: { title: '论文', path: ['publications'], help: '首页 “Research” 列表与研究页共用。' },
   research: { title: '研究页', path: ['research'], help: '研究页的简介与经历。' },
   openSource: { title: '开源', path: ['openSource'], help: '首页与研究页里的开源项目链接。' },
@@ -30,12 +29,12 @@ const VIEWS = {
 };
 
 const LABELS = {
-  name: '姓名', email: '邮箱', github: 'GitHub 链接', bio: '简介（首页第一段，始终显示）', more: '更多（点击 More 后展开的段落）',
+  name: '姓名', greeting: '问候语（首页大标题，*星号* 包住的字会变成强调色斜体）', role: '身份（问候语下方的一行）', portrait: '首页照片', now: '近况（首页照片旁的一行，可留空）', email: '邮箱', github: 'GitHub 链接', bio: '简介（首页第一段，始终显示）', more: '更多（点击 More 后展开的段落）',
   src: '图片地址', full: '大图地址（点开后显示，可留空）', alt: '图片说明', w: '宽', h: '高', caption: '图注',
   title: '标题', venue: '发表于', year: '年份', note: '备注（如获奖，可留空）', href: '链接', links: '其他链接',
   label: '文字', intro: '简介', experience: '经历', period: '时间', org: '机构', detail: '说明', photos: '照片',
 };
-const LONG = new Set(['bio', 'intro', 'detail', 'more']);
+const LONG = new Set(['bio', 'intro', 'detail', 'more', 'now']);
 const TEMPLATES = {
   more: { en: '', zh: '' },
   photos: { src: '', full: '', alt: '', w: 0, h: 0 },

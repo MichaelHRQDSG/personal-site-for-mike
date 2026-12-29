@@ -22,7 +22,7 @@ npm run admin    # 终端 2：后台，http://localhost:4322
 
 在后台里可以：
 
-- **网站信息**（个人简介、首页照片、论文、研究页、开源、生活页）：表单编辑，保存后写入 `src/data/site.json`；中英文并排填写，列表项可增删、上下移动；照片可直接上传。
+- **网站信息**（个人简介——含问候语、首页照片、近况；论文、研究页、开源、生活页）：表单编辑，保存后写入 `src/data/site.json`；中英文并排填写，列表项可增删、上下移动；照片可直接上传。
 - **笔记 / 项目**：新建、编辑 Markdown 原文、插入图片、删除；对应 `src/content/notes/` 和 `src/content/projects/`。
 - **上传 .md**：点“上传 .md”或把文件拖到列表上，可一次选多个，也可以连同文中引用的图片一起选。
   - 没有元信息（frontmatter）的会自动补上：标题取第一行 `# 标题`（没有就用文件名），日期取当天，语言按正文判断；`tags: a, b` 会改成列表。
@@ -39,7 +39,7 @@ npm run admin    # 终端 2：后台，http://localhost:4322
 
 | 想改什么 | 文件 |
 | --- | --- |
-| 姓名、简介（含 “More” 展开部分）、邮箱、论文、首页照片 | `src/data/site.json` |
+| 问候语、身份、首页照片、近况、简介（含 “More” 展开部分）、邮箱 | `src/data/site.json` 里的 `profile` |
 | 研究页（简介、论文、经历、开源） | `src/data/site.json` 里的 `publications`、`research`、`openSource` |
 | 生活页照片与说明 | `src/data/site.json` 里的 `life`；给笔记加 `life` 标签会同时出现在生活页 |
 | 博客 / 笔记 | `src/content/notes/*.md`（或 `.mdx`） |
@@ -74,7 +74,8 @@ npm run new:project -- "my-project" "Project title"
 ## 其他
 
 - 右上角是页面入口：首页、笔记、项目、研究、生活，以及中英文切换；首页简介点 “More” 展开。亮/暗色跟随系统设置。
-- 首页照片在后台“首页照片”里增删；也可以手动改 `site.json` 的 `photos`（`src` 缩略图、`full` 大图、`w`/`h` 像素尺寸）。
+- 首页照片在后台“个人简介 → 首页照片”里上传更换；也可以手动改 `site.json` 的 `profile.portrait`（`src` 显示图、`full` 点开后的大图、`w`/`h` 像素尺寸，建议 4:5 竖图）。
+- 问候语里用 `*星号*` 包住的字会显示成强调色斜体，例如 `Hi, I'm *Renqiang*.`；“近况”留空就不显示。
 - 中英文成对写在 `site.json` 与项目的 `titleZh` / `summaryZh` 里；笔记按 `lang` 字段只写一种语言。
 
 ## 部署到 GitHub Pages

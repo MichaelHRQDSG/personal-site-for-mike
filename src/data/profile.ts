@@ -11,8 +11,17 @@ export type Link = { label: string; href: string };
 export type Publication = { title: L; venue: L; year: number; note?: L; href?: string; links?: Link[] };
 
 type Site = {
-  profile: { name: { en: string; zh: string }; email: string; github: string; bio: L; more: L[] };
-  photos: Photo[];
+  profile: {
+    name: { en: string; zh: string };
+    greeting?: L;
+    role?: L;
+    portrait?: Photo;
+    now?: L;
+    email: string;
+    github: string;
+    bio: L;
+    more: L[];
+  };
   publications: Publication[];
   research: { intro: L; experience: { period: string; title: L; org: L; detail: L }[] };
   openSource: Link[];
@@ -23,8 +32,14 @@ const site = data as Site;
 const has = (l?: L) => !!l && !!l.en?.trim();
 const okPhoto = (p: Photo) => !!p.src && p.w > 0 && p.h > 0;
 
-export const profile = { ...site.profile, more: site.profile.more.filter(has) };
-export const photos = site.photos.filter(okPhoto);
+export const profile = {
+  ...site.profile,
+  greeting: has(site.profile.greeting) ? site.profile.greeting : undefined,
+  role: has(site.profile.role) ? site.profile.role : undefined,
+  portrait: site.profile.portrait && okPhoto(site.profile.portrait) ? site.profile.portrait : undefined,
+  now: has(site.profile.now) ? site.profile.now : undefined,
+  more: site.profile.more.filter(has),
+};
 export const publications = site.publications
   .filter((p) => has(p.title))
   .map((p) => ({ ...p, note: has(p.note) ? p.note : undefined, links: (p.links ?? []).filter((l) => l.href) }));

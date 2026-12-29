@@ -1,5 +1,5 @@
 ---
-import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/newsreader/opsz-italic.css';
 import '../styles/global.css';
 import T from '../components/T.astro';
@@ -37,9 +37,9 @@ const current = (href: string) => (href === '/' ? home : Astro.url.pathname.star
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/images/plates/hero.jpg', Astro.site)} />
-    <meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#161614" media="(prefers-color-scheme: dark)" />
+    <meta property="og:image" content={new URL(profile.portrait?.full || profile.portrait?.src || '/images/plates/hero.jpg', Astro.site)} />
+    <meta name="theme-color" content="#fbfaf6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)" />
     <script is:inline>
       (function () {
         var d = document.documentElement;
@@ -70,6 +70,7 @@ const current = (href: string) => (href === '/' ? home : Astro.url.pathname.star
         <slot />
       </main>
       <footer class="foot">
+        <p class="bye"><T en="Thanks for stopping by." zh="谢谢你来看看。" /></p>
         © {new Date().getFullYear()} <T en={profile.name.en} zh={profile.name.zh} /> · <a href={`mailto:${profile.email}`}>{profile.email}</a> · <a href="/rss.xml">RSS</a>
       </footer>
     </div>

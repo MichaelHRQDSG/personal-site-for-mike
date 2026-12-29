@@ -4,8 +4,25 @@
       "en": "Renqiang He",
       "zh": "和任强"
     },
-    "email": "hrqdsg@163.com",
-    "github": "https://github.com/MichaelHRQDSG",
+    "greeting": {
+      "en": "Hi, I'm *Renqiang*.",
+      "zh": "你好，我是*和任强*。"
+    },
+    "role": {
+      "en": "AI algorithm engineer",
+      "zh": "AI 算法工程师"
+    },
+    "portrait": {
+      "src": "/images/portrait.jpg",
+      "full": "/images/plates/highland.jpg",
+      "alt": "Renqiang He, smiling, in the highlands",
+      "w": 640,
+      "h": 800
+    },
+    "now": {
+      "en": "Training agents that listen and speak. Off the clock: mountains, and snowboarding when there is snow.",
+      "zh": "在训练会听、会说的智能体。下班后多半在山里，下雪就去滑单板。"
+    },
     "bio": {
       "en": "I am an AI algorithm engineer at Malanshan Audio-Video Laboratory, where I work on agents and multimodal models for audio and video.",
       "zh": "我是马栏山音视频实验室的 AI 算法工程师，做面向音视频的智能体与多模态模型。"
@@ -19,31 +36,10 @@
         "en": "I studied software engineering and computer technology at Beijing Institute of Technology. I am from Lijiang, and spend as much time as I can in the mountains.",
         "zh": "本科和硕士都在北京理工大学，分别读软件工程和计算机技术。我来自丽江，有空就往山里跑。"
       }
-    ]
+    ],
+    "email": "hrqdsg@163.com",
+    "github": "https://github.com/MichaelHRQDSG"
   },
-  "photos": [
-    {
-      "src": "/images/plates/hero-sm.jpg",
-      "full": "/images/plates/hero.jpg",
-      "alt": "In the mountains",
-      "w": 517,
-      "h": 720
-    },
-    {
-      "src": "/images/plates/highland-sm.jpg",
-      "full": "/images/plates/highland.jpg",
-      "alt": "The highlands",
-      "w": 720,
-      "h": 480
-    },
-    {
-      "src": "/images/plates/snow-sm.jpg",
-      "full": "/images/plates/snow.jpg",
-      "alt": "Snow days",
-      "w": 540,
-      "h": 720
-    }
-  ],
   "publications": [
     {
       "title": {

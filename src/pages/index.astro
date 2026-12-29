@@ -1,78 +1,128 @@
 ---
 import Base from '../layouts/Base.astro';
 import T from '../components/T.astro';
-import { profile, photos, publications, openSource } from '../data/profile';
-import { getNotes, getProjects } from '../lib/utils';
+import { profile, publications, openSource } from '../data/profile';
+import { getNotes, getProjects, fmtDate } from '../lib/utils';
 
 const allNotes = await getNotes();
-const notes = allNotes.slice(0, 6);
+const notes = allNotes.slice(0, 5);
 const allProjects = await getProjects();
 const projects = allProjects.filter((p) => p.data.featured).sort((a, b) => b.data.year - a.data.year || a.data.order - b.data.order);
+
+// 问候语里用 *星号* 包住的部分会显示成强调色斜体
+const esc = (s = '') => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const emph = (s?: string) => (s ? esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>') : undefined);
+const greeting = profile.greeting ?? { en: profile.name.en, zh: profile.name.zh };
+const portrait = profile.portrait;
 ---
 <Base>
-  <h1 class="name"><T en={profile.name.en} zh={profile.name.zh} /></h1>
-  <p class="name-alt"><T en={profile.name.zh} zh={profile.name.en} /></p>
+  <section class="hero">
+    <div>
+      <h1 class="greet">
+        <T en={emph(greeting.en)!} zh={emph(greeting.zh)} html />
+        <span class="wave" aria-hidden="true">👋</span>
+      </h1>
+      <p class="role">
+        {profile.role ? <T en={`${profile.name.zh} · ${profile.role.en}`} zh={`${profile.name.en} · ${profile.role.zh ?? profile.role.en}`} /> : <T en={profile.name.zh} zh={profile.name.en} />}
+      </p>
+      {profile.now && (
+        <p class="now">
+          <span class="dot" aria-hidden="true"></span>
+          <span><b><T en="Now" zh="近况" /></b> · <T en={profile.now.en} zh={profile.now.zh} /></span>
+        </p>
+      )}
+    </div>
+    {portrait && (
+      <figure class="portrait">
+        <a href={portrait.full || portrait.src} aria-label={portrait.alt}>
+          <img src={portrait.src} alt={portrait.alt ?? ''} width={portrait.w} height={portrait.h} fetchpriority="high" />
+        </a>
+      </figure>
+    )}
+  </section>
 
   <div class="bio">
     <p>
       <T en={profile.bio.en} zh={profile.bio.zh} />
-      <button class="more-btn" type="button" data-more><T en="More" zh="更多" /></button>
+      {profile.more.length > 0 && <button class="more-btn" type="button" data-more><T en="More →" zh="更多 →" /></button>}
     </p>
     <div class="more-text">
       {profile.more.map((m) => <p><T en={m.en} zh={m.zh} /></p>)}
     </div>
   </div>
 
-  <div class="photos">
-    {photos.map((p) => (
-      <figure style={`--r:${(p.w / p.h).toFixed(3)}`}>
-        <a href={p.full || p.src} aria-label={p.alt}>
-          <img src={p.src} alt={p.alt ?? ''} width={p.w} height={p.h} loading="lazy" decoding="async" />
-        </a>
-      </figure>
-    ))}
-  </div>
-
   <section class="section">
-    <h2><T en="Notes" zh="笔记" /></h2>
+    <div class="section-head">
+      <h2><a href="/notes/"><T en="Notes" zh="笔记" /></a></h2>
+      {allNotes.length > 0 && <a class="all" href="/notes/"><T en="All notes →" zh="全部 →" /></a>}
+    </div>
     {notes.length ? (
-      <ul class="list">
-        {notes.map((n) => <li><a href={`/notes/${n.id}/`} lang={n.data.lang === 'zh' ? 'zh-CN' : 'en'}>{n.data.title}</a></li>)}
+      <ul class="rows">
+        {notes.map((n) => (
+          <li>
+            <a href={`/notes/${n.id}/`} lang={n.data.lang === 'zh' ? 'zh-CN' : 'en'}>
+              <span class="t">{n.data.title}</span>
+              <span class="m">{fmtDate(n.data.date)}</span>
+            </a>
+          </li>
+        ))}
       </ul>
     ) : (
-      <p class="empty"><T en="Nothing here yet." zh="还没有内容。" /></p>
+      <p class="empty"><T en="Nothing here yet — the first note is on its way." zh="还没有内容，第一篇在路上。" /></p>
     )}
-    {allNotes.length > notes.length && <a class="all" href="/notes/"><T en="All notes" zh="全部笔记" /> →</a>}
   </section>
 
   <section class="section">
-    <h2><T en="Projects" zh="项目" /></h2>
-    <ul class="list">
+    <div class="section-head">
+      <h2><a href="/projects/"><T en="Projects" zh="项目" /></a></h2>
+      <a class="all" href="/projects/"><T en="All projects →" zh="全部 →" /></a>
+    </div>
+    <ul class="rows">
       {projects.map((p) => (
-        <li><a href={`/projects/${p.id}/`}><T en={p.data.title} zh={p.data.titleZh} /></a> <span class="aside">({p.data.year})</span></li>
-      ))}
-    </ul>
-    <a class="all" href="/projects/"><T en="All projects" zh="全部项目" /> →</a>
-  </section>
-
-  <section class="section">
-    <h2><a class="plain" href="/research/"><T en="Research" zh="研究" /></a></h2>
-    <ul class="list">
-      {publications.map((p) => (
         <li>
-          {p.href ? <a href={p.href}><T en={p.title.en} zh={p.title.zh} /></a> : <T en={p.title.en} zh={p.title.zh} />}
-          {' '}<span class="aside">(<T en={p.venue.en} zh={p.venue.zh} />, {p.year}{p.note && <>; <T en={p.note.en} zh={p.note.zh} /></>})</span>
+          <a href={`/projects/${p.id}/`}>
+            <span class="t"><T en={p.data.title} zh={p.data.titleZh} /></span>
+            <span class="m">{p.data.year}</span>
+          </a>
         </li>
       ))}
-      <li><T en="Open source:" zh="开源：" /> {openSource.map((o, i) => <>{i > 0 && ', '}<a href={o.href}>{o.label}</a></>)}</li>
     </ul>
   </section>
 
   <section class="section">
-    <h2><T en="Contact" zh="联系" /></h2>
-    <ul class="list">
-      <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
-      <li><a href={profile.github}>GitHub</a></li>
+    <div class="section-head">
+      <h2><a href="/research/"><T en="Research" zh="研究" /></a></h2>
+      <a class="all" href="/research/"><T en="More →" zh="更多 →" /></a>
+    </div>
+    <ul class="rows">
+      {publications.map((p) => {
+        const inner = (
+          <>
+            <span class="t">
+              <T en={p.title.en} zh={p.title.zh} />
+              <span class="s"><T en={p.venue.en} zh={p.venue.zh} />{p.note && <span class="badge"><T en={p.note.en} zh={p.note.zh} /></span>}</span>
+            </span>
+            <span class="m">{p.year}</span>
+          </>
+        );
+        return <li>{p.href ? <a href={p.href}>{inner}</a> : <div class="row">{inner}</div>}</li>;
+      })}
     </ul>
+    {openSource.length > 0 && (
+      <p class="aside" style="margin: 0.9rem 0 0; font-size: 0.92rem">
+        <T en="Also contributing to" zh="也在参与" />{' '}
+        {openSource.map((o, i) => <>{i > 0 && <T en=" and " zh="、" />}<a href={o.href}>{o.label}</a></>)}<T en="." zh="。" />
+      </p>
+    )}
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2><T en="Say hi" zh="打个招呼" /></h2>
+    </div>
+    <div class="pills">
+      <a class="pill" href={`mailto:${profile.email}`}>✉ {profile.email}</a>
+      <a class="pill" href={profile.github}>GitHub ↗</a>
+    </div>
   </section>
 </Base>
